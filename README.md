@@ -7,7 +7,11 @@ Requires Node.js 26 or newer.
 ## Install
 
 ```sh
-pnpm add github:aliaksandrZh/azh-ts-docker
+git submodule add https://github.com/aliaksandrZh/azh-ts-toolkit vendor/azh-ts-toolkit
+```
+
+```sh
+git -C vendor/azh-ts-toolkit checkout <commit/branch> 
 ```
 
 ## Usage
