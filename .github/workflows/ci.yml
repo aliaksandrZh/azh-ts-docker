@@ -12,6 +12,8 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     steps:
       - uses: actions/checkout@v7
@@ -27,8 +29,6 @@ jobs:
           scope: "@aliaksandrzh"
 
       - run: pnpm install --no-frozen-lockfile
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: pnpm typecheck
       - run: pnpm test:unit
       - name: Check Docker daemon
