@@ -1,4 +1,4 @@
-# @aliaksandrzh/ts-docker
+# @aliaksandrzh/azh-ts-docker
 
 A small TypeScript Docker client with two selectable transports: the Docker Engine HTTP API and the Docker CLI. The caller chooses the transport when creating the client; a client instance does not switch transports afterward.
 
@@ -16,17 +16,17 @@ Configure pnpm to use GitHub Packages for the `@aliaksandrzh` scope:
 Set `NODE_AUTH_TOKEN` to a GitHub token with `read:packages` permission, then install:
 
 ```sh
-pnpm add @aliaksandrzh/ts-docker
+pnpm add @aliaksandrzh/azh-ts-docker
 ```
 
-The package depends on `@aliaksandrzh/ts-toolkit`, so the same registry configuration and token are required to install its dependencies.
+The package depends on `@aliaksandrzh/azh-ts-toolkit`, so the same registry configuration and token are required to install its dependencies.
 
 ## Usage
 
 ### HTTP over a Unix socket
 
 ```ts
-import { createDockerClient } from "@aliaksandrzh/ts-docker";
+import { createDockerClient } from "@aliaksandrzh/azh-ts-docker";
 
 const docker = createDockerClient({
   mode: "http",
