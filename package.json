@@ -1,6 +1,6 @@
 {
   "name": "@aliaksandrzh/azh-ts-docker",
-  "version": "0.1.0",
+  "version": "0.0.1",
   "type": "module",
   "files": [
     "dist",
@@ -41,6 +41,6 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "@aliaksandrzh/azh-ts-toolkit": "^0.2.1"
+    "@aliaksandrzh/azh-ts-toolkit": "^0.0.1"
   }
 }
