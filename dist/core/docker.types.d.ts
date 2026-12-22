@@ -19,6 +19,15 @@ export interface IContainerSummary {
     state: IContainerState;
     status: string;
 }
+export interface IContainerInspect {
+    id: string;
+    name: string;
+    image: string;
+    state: IContainerState;
+    running: boolean;
+    status: string;
+    createdAt: Date | null;
+}
 export type IListContainersOptions = Partial<{
     status: IContainerState | readonly IContainerState[];
     name: RegExp;
@@ -57,6 +66,7 @@ export type IDeleteImageOptions = Partial<{
 }>;
 export interface IDockerClient {
     listContainers(options?: IListContainersOptions): Promise<IContainerSummary[]>;
+    inspectContainer(id: string): Promise<IContainerInspect | null>;
     createContainer(plan: IContainerOptions): Promise<string>;
     startContainer(id: string): Promise<void>;
     stopContainer(id: string, options?: IStopContainerOptions): Promise<void>;

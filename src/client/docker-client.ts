@@ -1,6 +1,7 @@
 import { filterContainers } from "../containers/container.filter.ts";
 import type {
   IBuildImageOptions,
+  IContainerInspect,
   IContainerOptions,
   IContainerSummary,
   IDeleteContainerOptions,
@@ -19,6 +20,10 @@ export class DockerClient implements IDockerClient {
 
   async listContainers(options: IListContainersOptions = {}): Promise<IContainerSummary[]> {
     return filterContainers(await this.driver.listContainers(), options);
+  }
+
+  inspectContainer(id: string): Promise<IContainerInspect | null> {
+    return this.driver.inspectContainer(id);
   }
 
   createContainer(plan: IContainerOptions): Promise<string> {

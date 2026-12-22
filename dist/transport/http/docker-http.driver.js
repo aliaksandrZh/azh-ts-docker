@@ -12,6 +12,13 @@ export class DockerHttpDriver {
         const entries = parseJson(response, "list containers", [200]);
         return entries.map(normalizeApiContainer);
     }
+    async inspectContainer(id) {
+        const response = await this.transport.request("GET", `/containers/${encodeURIComponent(id)}/json`);
+        if (response.status === 404)
+            return null;
+        const entry = parseJson(response, `inspect container '${id}'`, [200]);
+        return normalizeApiInspect(entry);
+    }
     async createContainer(plan) {
         const hostConfig = {
             Binds: plan.binds,
@@ -187,6 +194,18 @@ function normalizeApiImage(entry) {
 function normalizeState(state) {
     const supported = new Set(["created", "restarting", "running", "removing", "paused", "exited", "dead"]);
     return supported.has(state ?? "") ? state : "unknown";
+}
+function normalizeApiInspect(entry) {
+    const created = entry.Created !== undefined ? Date.parse(entry.Created) : Number.NaN;
+    return {
+        id: entry.Id ?? "",
+        name: (entry.Name ?? "").replace(/^\//, ""),
+        image: entry.Config?.Image ?? "",
+        state: normalizeState(entry.State?.Status),
+        running: entry.State?.Running ?? false,
+        status: entry.State?.Status ?? "unknown",
+        createdAt: Number.isNaN(created) ? null : new Date(created),
+    };
 }
 function parseJson(response, operation, allowedStatuses) {
     assertStatus(response, operation, allowedStatuses);

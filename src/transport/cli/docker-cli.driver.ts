@@ -1,5 +1,6 @@
 import type {
   IBuildImageOptions,
+  IContainerInspect,
   IContainerOptions,
   IContainerSummary,
   IDeleteContainerOptions,
@@ -20,6 +21,24 @@ export class DockerCliDriver implements DockerDriver {
       "list containers",
     );
     return parseJsonLines<CliContainerRow>(output, "list containers").map(normalizeCliContainer);
+  }
+
+  async inspectContainer(id: string): Promise<IContainerInspect | null> {
+    let output: string;
+    try {
+      output = await this.transport.run(["inspect", "--type", "container", id], `inspect container '${id}'`);
+    } catch (error) {
+      if (error instanceof DockerError && /no such object/i.test(error.stderr ?? error.message)) return null;
+      throw error;
+    }
+    const rows = parseJsonLines<CliInspectRow>(output, `inspect container '${id}'`);
+    const row = rows[0];
+    if (!row) {
+      throw new DockerError(`Docker CLI inspect container '${id}' returned no container`, {
+        operation: "inspect container",
+      });
+    }
+    return normalizeCliInspect(row);
   }
 
   async createContainer(plan: IContainerOptions): Promise<string> {
@@ -165,6 +184,27 @@ function normalizeState(state: string | undefined): IContainerSummary["state"] {
   const supported = new Set(["created", "restarting", "running", "removing", "paused", "exited", "dead"]);
   const value = state?.toLowerCase();
   return supported.has(value ?? "") ? value as IContainerSummary["state"] : "unknown";
+}
+
+interface CliInspectRow {
+  Id?: string;
+  Name?: string;
+  Created?: string;
+  State?: { Status?: string; Running?: boolean } | null;
+  Config?: { Image?: string } | null;
+}
+
+function normalizeCliInspect(row: CliInspectRow): IContainerInspect {
+  const created = row.Created !== undefined ? Date.parse(row.Created) : Number.NaN;
+  return {
+    id: row.Id ?? "",
+    name: (row.Name ?? "").replace(/^\//, ""),
+    image: row.Config?.Image ?? "",
+    state: normalizeState(row.State?.Status),
+    running: row.State?.Running ?? false,
+    status: row.State?.Status ?? "unknown",
+    createdAt: Number.isNaN(created) ? null : new Date(created),
+  };
 }
 
 function parseJsonLines<T>(output: string, operation: string): T[] {

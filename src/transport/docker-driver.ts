@@ -1,5 +1,6 @@
 import type {
   IBuildImageOptions,
+  IContainerInspect,
   IContainerOptions,
   IContainerSummary,
   IDeleteContainerOptions,
@@ -10,6 +11,7 @@ import type {
 
 export interface DockerDriver {
   listContainers(): Promise<IContainerSummary[]>;
+  inspectContainer(id: string): Promise<IContainerInspect | null>;
   createContainer(plan: IContainerOptions): Promise<string>;
   startContainer(id: string): Promise<void>;
   stopContainer(id: string, options: IStopContainerOptions): Promise<void>;

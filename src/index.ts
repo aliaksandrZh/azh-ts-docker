@@ -3,6 +3,7 @@ export { DockerClient } from "./client/docker-client.ts";
 export { DockerError } from "./errors/docker.error.ts";
 export type {
   IBuildImageOptions,
+  IContainerInspect,
   IContainerOptions,
   IContainerState,
   IContainerSummary,
