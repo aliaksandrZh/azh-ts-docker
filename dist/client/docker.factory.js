@@ -1,8 +1,9 @@
-import { DockerClient } from "./docker-client.js";
+import { read } from "azh-ts-toolkit/validation";
 import { DockerCliDriver } from "../transport/cli/docker-cli.driver.js";
 import { DockerCliTransport } from "../transport/cli/docker-cli.transport.js";
 import { DockerHttpDriver } from "../transport/http/docker-http.driver.js";
 import { DockerHttpTransport } from "../transport/http/docker-http.transport.js";
+import { DockerClient } from "./docker-client.js";
 export function createDockerClient(options) {
     if (options.mode === "cli") {
         return new DockerClient(new DockerCliDriver(new DockerCliTransport(options)));
@@ -18,10 +19,12 @@ export function createDockerClient(options) {
     }
     const transport = new DockerHttpTransport({
         ...(options.host !== undefined
-            ? { host: options.host, port: options.port }
-            : { socketPath: options.socketPath ?? "/var/run/docker.sock" }),
-        connectTimeoutMs: options.connectTimeoutMs ?? 2_000,
-        readTimeoutMs: options.readTimeoutMs ?? 120_000,
+            ? { host: read(options, 'host').required().asString(),
+                port: read(options, 'port').required().asNumber().positive()
+            }
+            : { socketPath: read(options, 'socketPath').default("/var/run/docker.sock").asString(), }),
+        connectTimeoutMs: read(options, 'connectTimeoutMs').default(2_000).asNumber().positive(),
+        readTimeoutMs: read(options, 'readTimeoutMs').default(120_000).asNumber().positive(),
     });
     return new DockerClient(new DockerHttpDriver(transport));
 }

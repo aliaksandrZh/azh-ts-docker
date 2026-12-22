@@ -1,2 +1,2 @@
-import type { ImageSummary, ListImagesOptions } from "../types/docker.types.ts";
-export declare function filterImages(images: ImageSummary[], options?: ListImagesOptions): ImageSummary[];
+import type { IImageSummary, IListImagesOptions } from "../core/docker.types.ts";
+export declare function filterImages(images: IImageSummary[], options?: IListImagesOptions): IImageSummary[];

@@ -5,7 +5,7 @@ export class DockerClient {
     constructor(driver) {
         this.driver = driver;
     }
-    async list(options = {}) {
+    async listContainers(options = {}) {
         return filterContainers(await this.driver.listContainers(), options);
     }
     createContainer(plan) {

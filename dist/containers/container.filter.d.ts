@@ -1,2 +1,2 @@
-import type { ContainerSummary, ListContainersOptions } from "../types/docker.types.ts";
-export declare function filterContainers(containers: ContainerSummary[], options?: ListContainersOptions): ContainerSummary[];
+import type { IContainerSummary, IListContainersOptions } from "../core/docker.types.ts";
+export declare function filterContainers(containers: IContainerSummary[], options?: IListContainersOptions): IContainerSummary[];

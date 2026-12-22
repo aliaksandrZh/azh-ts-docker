@@ -1,3 +1,3 @@
+import type { IDockerClientOptions } from "../core/docker.types.ts";
 import { DockerClient } from "./docker-client.ts";
-import type { DockerClientOptions } from "../types/docker.types.ts";
-export declare function createDockerClient(options: DockerClientOptions): DockerClient;
+export declare function createDockerClient(options: IDockerClientOptions): DockerClient;

@@ -1,14 +1,14 @@
+import type { IBuildImageOptions, IContainerOptions, IContainerSummary, IDeleteContainerOptions, IDeleteImageOptions, IDockerClient, IImageSummary, IListContainersOptions, IListImagesOptions, IStopContainerOptions } from "../core/docker.types.ts";
 import type { DockerDriver } from "../transport/docker-driver.ts";
-import type { BuildImageOptions, ContainerPlan, ContainerSummary, DeleteContainerOptions, DeleteImageOptions, DockerClient as DockerClientContract, ImageSummary, ListContainersOptions, ListImagesOptions, StopContainerOptions } from "../types/docker.types.ts";
-export declare class DockerClient implements DockerClientContract {
+export declare class DockerClient implements IDockerClient {
     private readonly driver;
     constructor(driver: DockerDriver);
-    list(options?: ListContainersOptions): Promise<ContainerSummary[]>;
-    createContainer(plan: ContainerPlan): Promise<string>;
+    listContainers(options?: IListContainersOptions): Promise<IContainerSummary[]>;
+    createContainer(plan: IContainerOptions): Promise<string>;
     startContainer(id: string): Promise<void>;
-    stopContainer(id: string, options?: StopContainerOptions): Promise<void>;
-    deleteContainer(id: string, options?: DeleteContainerOptions): Promise<void>;
-    listImages(options?: ListImagesOptions): Promise<ImageSummary[]>;
-    buildImage(options: BuildImageOptions): Promise<void>;
-    deleteImage(reference: string, options?: DeleteImageOptions): Promise<void>;
+    stopContainer(id: string, options?: IStopContainerOptions): Promise<void>;
+    deleteContainer(id: string, options?: IDeleteContainerOptions): Promise<void>;
+    listImages(options?: IListImagesOptions): Promise<IImageSummary[]>;
+    buildImage(options: IBuildImageOptions): Promise<void>;
+    deleteImage(reference: string, options?: IDeleteImageOptions): Promise<void>;
 }
