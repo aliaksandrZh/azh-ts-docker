@@ -1,4 +1,4 @@
-import { read } from "azh-ts-toolkit/validation";
+import { read } from "@aliaksandrzh/azh-ts-toolkit/validation";
 import type { IDockerClientOptions } from "../core/docker.types.ts";
 import { DockerCliDriver } from "../transport/cli/docker-cli.driver.ts";
 import { DockerCliTransport } from "../transport/cli/docker-cli.transport.ts";
@@ -15,7 +15,7 @@ export function createDockerClient(options: IDockerClientOptions): DockerClient 
     throw new TypeError("Docker HTTP mode accepts either socketPath or host/port, not both");
   }
   if (options.host !== undefined && options.port === undefined) {
-    throw new TypeError("Docker HTTP mode requires port when host is specified");
+    throw new TypeError("Docker HTTP mode requires host when host is specified");
   }
   if (options.host === undefined && options.port !== undefined) {
     throw new TypeError("Docker HTTP mode requires host when port is specified");
