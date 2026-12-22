@@ -6,9 +6,10 @@ Requires Node.js 26 or newer.
 
 ## Install
 
-The repository configures the `@aliaksandrzh` scope to use GitHub Packages in `.npmrc`. Configure authentication in your user-level `~/.npmrc`:
+Configure pnpm to use GitHub Packages for the `@aliaksandrzh` scope:
 
 ```ini
+@aliaksandrzh:registry=https://npm.pkg.github.com
 //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
 ```
 
