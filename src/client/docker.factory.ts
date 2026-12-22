@@ -1,4 +1,4 @@
-import { read } from "azh-ts-toolkit/validation";
+import { read } from "@aliaksandrzh/azh-ts-toolkit/validation";
 import type { IDockerClientOptions } from "../core/docker.types.ts";
 import { DockerCliDriver } from "../transport/cli/docker-cli.driver.ts";
 import { DockerCliTransport } from "../transport/cli/docker-cli.transport.ts";

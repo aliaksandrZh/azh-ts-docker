@@ -1,8 +1,18 @@
 {
-  "name": "azh-ts-docker",
-  "version": "0.1.0",
-  "private": true,
+  "name": "@aliaksandrzh/azh-ts-docker",
+  "version": "0.0.1",
   "type": "module",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aliaksandrZh/azh-ts-docker.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "exports": {
     ".": "./dist/index.js",
     "./stub": "./dist/stub/index.js"
@@ -31,6 +41,6 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "azh-ts-toolkit": "workspace:*"
+    "@aliaksandrzh/azh-ts-toolkit": "^0.0.1"
   }
 }
