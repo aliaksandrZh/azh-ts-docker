@@ -1,20 +1,20 @@
 import type {
-  BuildImageOptions,
-  ContainerPlan,
-  ContainerSummary,
-  DeleteContainerOptions,
-  DeleteImageOptions,
-  ImageSummary,
-  StopContainerOptions,
-} from "../types/docker.types.ts";
+  IBuildImageOptions,
+  IContainerOptions,
+  IContainerSummary,
+  IDeleteContainerOptions,
+  IDeleteImageOptions,
+  IImageSummary,
+  IStopContainerOptions,
+} from "../core/docker.types.ts";
 
 export interface DockerDriver {
-  listContainers(): Promise<ContainerSummary[]>;
-  createContainer(plan: ContainerPlan): Promise<string>;
+  listContainers(): Promise<IContainerSummary[]>;
+  createContainer(plan: IContainerOptions): Promise<string>;
   startContainer(id: string): Promise<void>;
-  stopContainer(id: string, options: StopContainerOptions): Promise<void>;
-  deleteContainer(id: string, options: DeleteContainerOptions): Promise<void>;
-  listImages(): Promise<ImageSummary[]>;
-  buildImage(options: BuildImageOptions): Promise<void>;
-  deleteImage(reference: string, options: DeleteImageOptions): Promise<void>;
+  stopContainer(id: string, options: IStopContainerOptions): Promise<void>;
+  deleteContainer(id: string, options: IDeleteContainerOptions): Promise<void>;
+  listImages(): Promise<IImageSummary[]>;
+  buildImage(options: IBuildImageOptions): Promise<void>;
+  deleteImage(reference: string, options: IDeleteImageOptions): Promise<void>;
 }

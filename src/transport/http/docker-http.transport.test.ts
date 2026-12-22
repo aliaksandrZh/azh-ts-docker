@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { Readable } from "node:stream";
 import { afterEach, describe, expect, it } from "vitest";
-import { DockerHttpTransport } from "../../src/transport/http/docker-http.transport.ts";
+import { DockerHttpTransport } from "./docker-http.transport.ts";
 
 let server: ReturnType<typeof createServer> | undefined;
 

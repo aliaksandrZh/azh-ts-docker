@@ -2,14 +2,14 @@ import { spawn } from "node:child_process";
 import { stat } from "node:fs/promises";
 import { DockerError } from "../../errors/docker.error.ts";
 import type {
-  BuildImageOptions,
-  ContainerPlan,
-  ContainerSummary,
-  DeleteContainerOptions,
-  DeleteImageOptions,
-  ImageSummary,
-  StopContainerOptions,
-} from "../../types/docker.types.ts";
+  IBuildImageOptions,
+  IContainerOptions,
+  IContainerSummary,
+  IDeleteContainerOptions,
+  IDeleteImageOptions,
+  IImageSummary,
+  IStopContainerOptions,
+} from "../../core/docker.types.ts";
 import type { DockerDriver } from "../docker-driver.ts";
 import { DockerHttpTransport } from "./docker-http.transport.ts";
 import type { DockerHttpResponse } from "./docker-http.transport.ts";
@@ -17,13 +17,13 @@ import type { DockerHttpResponse } from "./docker-http.transport.ts";
 export class DockerHttpDriver implements DockerDriver {
   constructor(private readonly transport: DockerHttpTransport) {}
 
-  async listContainers(): Promise<ContainerSummary[]> {
+  async listContainers(): Promise<IContainerSummary[]> {
     const response = await this.transport.request("GET", "/containers/json?all=1");
     const entries = parseJson<DockerContainerApiEntry[]>(response, "list containers", [200]);
     return entries.map(normalizeApiContainer);
   }
 
-  async createContainer(plan: ContainerPlan): Promise<string> {
+  async createContainer(plan: IContainerOptions): Promise<string> {
     const hostConfig: Record<string, unknown> = {
       Binds: plan.binds,
       Init: true,
@@ -70,7 +70,7 @@ export class DockerHttpDriver implements DockerDriver {
     assertStatus(response, `start container '${id}'`, [204, 304]);
   }
 
-  async stopContainer(id: string, options: StopContainerOptions): Promise<void> {
+  async stopContainer(id: string, options: IStopContainerOptions): Promise<void> {
     const timeout = options.timeoutSeconds ?? 10;
     const response = await this.transport.request(
       "POST",
@@ -79,7 +79,7 @@ export class DockerHttpDriver implements DockerDriver {
     assertStatus(response, `stop container '${id}'`, [204, 304]);
   }
 
-  async deleteContainer(id: string, options: DeleteContainerOptions): Promise<void> {
+  async deleteContainer(id: string, options: IDeleteContainerOptions): Promise<void> {
     const query = new URLSearchParams();
     if (options.force) query.set("force", "1");
     if (options.removeVolumes) query.set("v", "1");
@@ -91,13 +91,13 @@ export class DockerHttpDriver implements DockerDriver {
     assertStatus(response, `delete container '${id}'`, [204]);
   }
 
-  async listImages(): Promise<ImageSummary[]> {
+  async listImages(): Promise<IImageSummary[]> {
     const response = await this.transport.request("GET", "/images/json?all=1");
     const entries = parseJson<DockerImageApiEntry[]>(response, "list images", [200]);
     return entries.map(normalizeApiImage);
   }
 
-  async buildImage(options: BuildImageOptions): Promise<void> {
+  async buildImage(options: IBuildImageOptions): Promise<void> {
     const context = await stat(options.contextPath).catch((cause: unknown) => {
       throw new DockerError(`Docker build context '${options.contextPath}' cannot be accessed`, {
         operation: "build image",
@@ -171,7 +171,7 @@ export class DockerHttpDriver implements DockerDriver {
     }
   }
 
-  async deleteImage(reference: string, options: DeleteImageOptions): Promise<void> {
+  async deleteImage(reference: string, options: IDeleteImageOptions): Promise<void> {
     const query = new URLSearchParams();
     if (options.force) query.set("force", "1");
     if (options.noPrune) query.set("noprune", "1");
@@ -217,7 +217,7 @@ interface DockerImageApiEntry {
   Size?: number;
 }
 
-function normalizeApiContainer(entry: DockerContainerApiEntry): ContainerSummary {
+function normalizeApiContainer(entry: DockerContainerApiEntry): IContainerSummary {
   return {
     id: entry.Id,
     names: (entry.Names ?? []).map((name) => name.replace(/^\//, "")),
@@ -229,7 +229,7 @@ function normalizeApiContainer(entry: DockerContainerApiEntry): ContainerSummary
   };
 }
 
-function normalizeApiImage(entry: DockerImageApiEntry): ImageSummary {
+function normalizeApiImage(entry: DockerImageApiEntry): IImageSummary {
   const repoTags = (entry.RepoTags ?? []).filter(
     (value): value is string => Boolean(value) && value !== "<none>:<none>",
   );
@@ -246,9 +246,9 @@ function normalizeApiImage(entry: DockerImageApiEntry): ImageSummary {
   };
 }
 
-function normalizeState(state: string | undefined): ContainerSummary["state"] {
+function normalizeState(state: string | undefined): IContainerSummary["state"] {
   const supported = new Set(["created", "restarting", "running", "removing", "paused", "exited", "dead"]);
-  return supported.has(state ?? "") ? state as ContainerSummary["state"] : "unknown";
+  return supported.has(state ?? "") ? state as IContainerSummary["state"] : "unknown";
 }
 
 function parseJson<T>(response: DockerHttpResponse, operation: string, allowedStatuses: number[]): T {

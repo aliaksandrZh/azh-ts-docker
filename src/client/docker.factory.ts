@@ -1,11 +1,12 @@
-import { DockerClient } from "./docker-client.ts";
+import { read } from "azh-ts-toolkit/validation";
+import type { IDockerClientOptions } from "../core/docker.types.ts";
 import { DockerCliDriver } from "../transport/cli/docker-cli.driver.ts";
 import { DockerCliTransport } from "../transport/cli/docker-cli.transport.ts";
 import { DockerHttpDriver } from "../transport/http/docker-http.driver.ts";
 import { DockerHttpTransport } from "../transport/http/docker-http.transport.ts";
-import type { DockerClientOptions } from "../types/docker.types.ts";
+import { DockerClient } from "./docker-client.ts";
 
-export function createDockerClient(options: DockerClientOptions): DockerClient {
+export function createDockerClient(options: IDockerClientOptions): DockerClient {
   if (options.mode === "cli") {
     return new DockerClient(new DockerCliDriver(new DockerCliTransport(options)));
   }
@@ -20,12 +21,15 @@ export function createDockerClient(options: DockerClientOptions): DockerClient {
     throw new TypeError("Docker HTTP mode requires host when port is specified");
   }
 
+  
   const transport = new DockerHttpTransport({
     ...(options.host !== undefined
-      ? { host: options.host, port: options.port }
-      : { socketPath: options.socketPath ?? "/var/run/docker.sock" }),
-    connectTimeoutMs: options.connectTimeoutMs ?? 2_000,
-    readTimeoutMs: options.readTimeoutMs ?? 120_000,
+      ? { host: read(options, 'host').required().asString(),
+          port: read(options, 'port').required().asNumber().positive()
+        }
+      : { socketPath: read(options, 'socketPath').default("/var/run/docker.sock").asString(), }),
+    connectTimeoutMs: read(options, 'connectTimeoutMs').default(2_000).asNumber().positive(),
+    readTimeoutMs: read(options, 'readTimeoutMs').default(120_000).asNumber().positive(),
   });
   return new DockerClient(new DockerHttpDriver(transport));
 }

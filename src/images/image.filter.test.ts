@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { filterImages } from "../../src/images/image.filter.ts";
-import type { ImageSummary } from "../../src/types/docker.types.ts";
+import type { IImageSummary } from "../core/docker.types.ts";
 
-const images: ImageSummary[] = [
+const images: IImageSummary[] = [
   {
     id: "sha256:one",
     repoTags: ["busybox:1.36", "busybox:latest"],

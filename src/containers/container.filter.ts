@@ -1,12 +1,12 @@
 import type {
-  ContainerSummary,
-  ListContainersOptions,
-} from "../types/docker.types.ts";
+  IContainerSummary,
+  IListContainersOptions,
+} from "../core/docker.types.ts";
 
 export function filterContainers(
-  containers: ContainerSummary[],
-  options: ListContainersOptions = {},
-): ContainerSummary[] {
+  containers: IContainerSummary[],
+  options: IListContainersOptions = {},
+): IContainerSummary[] {
   const statuses = options.status === undefined
     ? null
     : new Set(typeof options.status === "string" ? [options.status] : [...options.status]);

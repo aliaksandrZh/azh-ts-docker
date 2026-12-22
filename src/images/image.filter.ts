@@ -1,9 +1,9 @@
-import type { ImageSummary, ListImagesOptions } from "../types/docker.types.ts";
+import type { IImageSummary, IListImagesOptions } from "../core/docker.types.ts";
 
 export function filterImages(
-  images: ImageSummary[],
-  options: ListImagesOptions = {},
-): ImageSummary[] {
+  images: IImageSummary[],
+  options: IListImagesOptions = {},
+): IImageSummary[] {
   if (!options.name) return images;
 
   return images.filter((image) => image.references.some((reference) => {

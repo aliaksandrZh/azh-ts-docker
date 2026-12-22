@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { createDockerClient } from "../../src/index.ts";
+import { createDockerClient } from "../index.ts";
 
 let server: ReturnType<typeof createServer> | undefined;
 let directory: string | undefined;
@@ -48,7 +48,7 @@ describe("Docker driver result normalization", () => {
     const { port } = server.address() as AddressInfo;
     const client = createDockerClient({ mode: "http", host: "127.0.0.1", port });
 
-    const containers = await client.list();
+    const containers = await client.listContainers();
     expect(containers[0]).toMatchObject({
       id: "container-1",
       names: ["agent-one"],
@@ -80,7 +80,7 @@ if (args[0] === "ps") {
     await chmod(executable, 0o755);
     const client = createDockerClient({ mode: "cli", executable });
 
-    const containers = await client.list({ status: "running", name: /^agent-/ });
+    const containers = await client.listContainers({ status: "running", name: /^agent-/ });
     expect(containers[0]).toMatchObject({ id: "container-2", names: ["agent-two"], state: "running" });
     expect(containers[0]!.createdAt?.toISOString()).toBe("2026-04-04T10:15:12.000Z");
 

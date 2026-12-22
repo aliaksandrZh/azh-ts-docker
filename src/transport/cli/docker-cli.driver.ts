@@ -1,20 +1,20 @@
-import { DockerError } from "../../errors/docker.error.ts";
 import type {
-  BuildImageOptions,
-  ContainerPlan,
-  ContainerSummary,
-  DeleteContainerOptions,
-  DeleteImageOptions,
-  ImageSummary,
-  StopContainerOptions,
-} from "../../types/docker.types.ts";
+  IBuildImageOptions,
+  IContainerOptions,
+  IContainerSummary,
+  IDeleteContainerOptions,
+  IDeleteImageOptions,
+  IImageSummary,
+  IStopContainerOptions,
+} from "../../core/docker.types.ts";
+import { DockerError } from "../../errors/docker.error.ts";
 import type { DockerDriver } from "../docker-driver.ts";
 import { DockerCliTransport } from "./docker-cli.transport.ts";
 
 export class DockerCliDriver implements DockerDriver {
   constructor(private readonly transport: DockerCliTransport) {}
 
-  async listContainers(): Promise<ContainerSummary[]> {
+  async listContainers(): Promise<IContainerSummary[]> {
     const output = await this.transport.run(
       ["ps", "--all", "--no-trunc", "--format", "json"],
       "list containers",
@@ -22,7 +22,7 @@ export class DockerCliDriver implements DockerDriver {
     return parseJsonLines<CliContainerRow>(output, "list containers").map(normalizeCliContainer);
   }
 
-  async createContainer(plan: ContainerPlan): Promise<string> {
+  async createContainer(plan: IContainerOptions): Promise<string> {
     const args = ["create", "--init", "--restart", "no", "--name", plan.name];
     for (const value of plan.env) args.push("--env", value);
     for (const value of plan.binds) args.push("--volume", value);
@@ -47,7 +47,7 @@ export class DockerCliDriver implements DockerDriver {
     await this.transport.run(["start", id], `start container '${id}'`);
   }
 
-  async stopContainer(id: string, options: StopContainerOptions): Promise<void> {
+  async stopContainer(id: string, options: IStopContainerOptions): Promise<void> {
     const running = await this.transport.run(
       ["inspect", "--type", "container", "--format", "{{.State.Running}}", id],
       `inspect container '${id}' before stop`,
@@ -59,7 +59,7 @@ export class DockerCliDriver implements DockerDriver {
     );
   }
 
-  async deleteContainer(id: string, options: DeleteContainerOptions): Promise<void> {
+  async deleteContainer(id: string, options: IDeleteContainerOptions): Promise<void> {
     const args = ["rm"];
     if (options.force) args.push("--force");
     if (options.removeVolumes) args.push("--volumes");
@@ -67,13 +67,13 @@ export class DockerCliDriver implements DockerDriver {
     await this.transport.run(args, `delete container '${id}'`);
   }
 
-  async listImages(): Promise<ImageSummary[]> {
+  async listImages(): Promise<IImageSummary[]> {
     const output = await this.transport.run(
       ["image", "ls", "--all", "--no-trunc", "--digests", "--format", "json"],
       "list images",
     );
     const rows = parseJsonLines<CliImageRow>(output, "list images");
-    const grouped = new Map<string, ImageSummary>();
+    const grouped = new Map<string, IImageSummary>();
 
     for (const row of rows) {
       const id = row.ID;
@@ -106,7 +106,7 @@ export class DockerCliDriver implements DockerDriver {
     }));
   }
 
-  async buildImage(options: BuildImageOptions): Promise<void> {
+  async buildImage(options: IBuildImageOptions): Promise<void> {
     const args = ["build", "--tag", options.tag];
     if (options.dockerfile) args.push("--file", options.dockerfile);
     if (options.noCache) args.push("--no-cache");
@@ -121,7 +121,7 @@ export class DockerCliDriver implements DockerDriver {
     await this.transport.run(args, `build image '${options.tag}'`);
   }
 
-  async deleteImage(reference: string, options: DeleteImageOptions): Promise<void> {
+  async deleteImage(reference: string, options: IDeleteImageOptions): Promise<void> {
     const args = ["image", "rm"];
     if (options.force) args.push("--force");
     if (options.noPrune) args.push("--no-prune");
@@ -149,7 +149,7 @@ interface CliImageRow {
   Size?: string;
 }
 
-function normalizeCliContainer(row: CliContainerRow): ContainerSummary {
+function normalizeCliContainer(row: CliContainerRow): IContainerSummary {
   return {
     id: row.ID ?? "",
     names: (row.Names ?? "").split(",").filter(Boolean).map((name) => name.replace(/^\//, "")),
@@ -161,10 +161,10 @@ function normalizeCliContainer(row: CliContainerRow): ContainerSummary {
   };
 }
 
-function normalizeState(state: string | undefined): ContainerSummary["state"] {
+function normalizeState(state: string | undefined): IContainerSummary["state"] {
   const supported = new Set(["created", "restarting", "running", "removing", "paused", "exited", "dead"]);
   const value = state?.toLowerCase();
-  return supported.has(value ?? "") ? value as ContainerSummary["state"] : "unknown";
+  return supported.has(value ?? "") ? value as IContainerSummary["state"] : "unknown";
 }
 
 function parseJsonLines<T>(output: string, operation: string): T[] {

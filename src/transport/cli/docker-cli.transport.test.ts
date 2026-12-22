@@ -2,7 +2,7 @@ import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { DockerCliTransport } from "../../src/transport/cli/docker-cli.transport.ts";
+import { DockerCliTransport } from "./docker-cli.transport.ts";
 
 let directory: string | undefined;
 

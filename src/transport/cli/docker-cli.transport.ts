@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { DockerError } from "../../errors/docker.error.ts";
-import type { DockerCliClientOptions } from "../../types/docker.types.ts";
+import type { IDockerCliClientOptions } from "../../core/docker.types.ts";
 
 export class DockerCliTransport {
   private readonly executable: string;
@@ -8,7 +8,7 @@ export class DockerCliTransport {
   private readonly env: NodeJS.ProcessEnv;
   private readonly timeoutMs: number;
 
-  constructor(options: DockerCliClientOptions) {
+  constructor(options: IDockerCliClientOptions) {
     this.executable = options.executable ?? "docker";
     this.cwd = options.cwd;
     this.env = { ...process.env, ...options.env };

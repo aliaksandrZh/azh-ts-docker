@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { filterContainers } from "../../src/containers/container.filter.ts";
-import type { ContainerSummary } from "../../src/types/docker.types.ts";
+import type { IContainerSummary } from "../core/docker.types.ts";
 
-const containers: ContainerSummary[] = [
+const containers: IContainerSummary[] = [
   {
     id: "1",
     names: ["agent-one"],

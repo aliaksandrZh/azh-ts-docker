@@ -1,15 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
+import type { IDockerClient, IDockerMode } from "../../src/core/docker.types.ts";
 import { createDockerClient } from "../../src/index.ts";
-import type { DockerClient, DockerMode } from "../../src/types/docker.types.ts";
 
-const enabled = process.env.DOCKER_INTEGRATION === "1";
-const modes: DockerMode[] = ["http", "cli"];
+const enabled = process.env.DOCKER_INTEGRATION == "1";
+const modes: IDockerMode[] = ["http", "cli"];
 const buildContext = fileURLToPath(new URL("../fixtures/docker-image/", import.meta.url));
 
 describe.skipIf(!enabled).each(modes)("Docker daemon integration (%s)", (mode) => {
-  let cleanupClient: DockerClient | undefined;
+  let cleanupClient: IDockerClient | undefined;
   let containerId: string | undefined;
   let imageTag: string | undefined;
 
@@ -57,17 +57,17 @@ describe.skipIf(!enabled).each(modes)("Docker daemon integration (%s)", (mode) =
     containerId = id;
     expect(id.length).toBeGreaterThan(0);
 
-    const created = await client.list({ status: "created", name: new RegExp(`^${escapeRegExp(name)}$`) });
+    const created = await client.listContainers({ status: "created", name: new RegExp(`^${escapeRegExp(name)}$`) });
     expect(created.some((container) => container.id === id)).toBe(true);
 
     await client.startContainer(id);
     await waitFor(async () => {
-      const running = await client.list({ status: "running", name: new RegExp(`^${escapeRegExp(name)}$`) });
+      const running = await client.listContainers({ status: "running", name: new RegExp(`^${escapeRegExp(name)}$`) });
       return running.some((container) => container.id === id);
     });
 
     await client.stopContainer(id);
-    const stopped = await client.list({ status: "exited", name: new RegExp(`^${escapeRegExp(name)}$`) });
+    const stopped = await client.listContainers({ status: "exited", name: new RegExp(`^${escapeRegExp(name)}$`) });
     expect(stopped.some((container) => container.id === id)).toBe(true);
 
     await client.deleteContainer(id);

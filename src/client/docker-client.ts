@@ -1,27 +1,27 @@
 import { filterContainers } from "../containers/container.filter.ts";
+import type {
+  IBuildImageOptions,
+  IContainerOptions,
+  IContainerSummary,
+  IDeleteContainerOptions,
+  IDeleteImageOptions,
+  IDockerClient,
+  IImageSummary,
+  IListContainersOptions,
+  IListImagesOptions,
+  IStopContainerOptions,
+} from "../core/docker.types.ts";
 import { filterImages } from "../images/image.filter.ts";
 import type { DockerDriver } from "../transport/docker-driver.ts";
-import type {
-  BuildImageOptions,
-  ContainerPlan,
-  ContainerSummary,
-  DeleteContainerOptions,
-  DeleteImageOptions,
-  DockerClient as DockerClientContract,
-  ImageSummary,
-  ListContainersOptions,
-  ListImagesOptions,
-  StopContainerOptions,
-} from "../types/docker.types.ts";
 
-export class DockerClient implements DockerClientContract {
+export class DockerClient implements IDockerClient {
   constructor(private readonly driver: DockerDriver) {}
 
-  async list(options: ListContainersOptions = {}): Promise<ContainerSummary[]> {
+  async listContainers(options: IListContainersOptions = {}): Promise<IContainerSummary[]> {
     return filterContainers(await this.driver.listContainers(), options);
   }
 
-  createContainer(plan: ContainerPlan): Promise<string> {
+  createContainer(plan: IContainerOptions): Promise<string> {
     return this.driver.createContainer(plan);
   }
 
@@ -29,23 +29,23 @@ export class DockerClient implements DockerClientContract {
     return this.driver.startContainer(id);
   }
 
-  stopContainer(id: string, options: StopContainerOptions = {}): Promise<void> {
+  stopContainer(id: string, options: IStopContainerOptions = {}): Promise<void> {
     return this.driver.stopContainer(id, options);
   }
 
-  deleteContainer(id: string, options: DeleteContainerOptions = {}): Promise<void> {
+  deleteContainer(id: string, options: IDeleteContainerOptions = {}): Promise<void> {
     return this.driver.deleteContainer(id, options);
   }
 
-  async listImages(options: ListImagesOptions = {}): Promise<ImageSummary[]> {
+  async listImages(options: IListImagesOptions = {}): Promise<IImageSummary[]> {
     return filterImages(await this.driver.listImages(), options);
   }
 
-  buildImage(options: BuildImageOptions): Promise<void> {
+  buildImage(options: IBuildImageOptions): Promise<void> {
     return this.driver.buildImage(options);
   }
 
-  deleteImage(reference: string, options: DeleteImageOptions = {}): Promise<void> {
+  deleteImage(reference: string, options: IDeleteImageOptions = {}): Promise<void> {
     return this.driver.deleteImage(reference, options);
   }
 }
