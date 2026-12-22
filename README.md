@@ -1,4 +1,4 @@
-# @aliaksandrzh/azh-ts-docker
+# azh-ts-docker
 
 A small TypeScript Docker client with two selectable transports: the Docker Engine HTTP API and the Docker CLI. The caller chooses the transport when creating the client; a client instance does not switch transports afterward.
 
@@ -6,26 +6,20 @@ Requires Node.js 26 or newer.
 
 ## Install
 
-The repository configures the `@aliaksandrzh` scope to use GitHub Packages in `.npmrc`. Configure authentication in your user-level `~/.npmrc`:
-
-```ini
-//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
+```sh
+git submodule add https://github.com/aliaksandrZh/azh-ts-toolkit vendor/azh-ts-toolkit
 ```
-
-Set `NODE_AUTH_TOKEN` in your shell to a GitHub token with `read:packages` permission, then install:
 
 ```sh
-pnpm add @aliaksandrzh/azh-ts-docker
+git -C vendor/azh-ts-toolkit checkout <commit/branch> 
 ```
-
-The package depends on `@aliaksandrzh/azh-ts-toolkit`, so the same registry configuration and token are required to install its dependencies.
 
 ## Usage
 
 ### HTTP over a Unix socket
 
 ```ts
-import { createDockerClient } from "@aliaksandrzh/azh-ts-docker";
+import { createDockerClient } from "azh-ts-docker";
 
 const docker = createDockerClient({
   mode: "http",
@@ -110,5 +104,9 @@ pnpm build
 ```
 
 The unit suite does not require Docker. The integration suite uses a real Docker daemon and tests both HTTP and CLI transports, including image build/list/delete and container create/list/start/stop/delete.
+
+```sh
+DOCKER_INTEGRATION=1 pnpm test:integration
+```
 
 The integration suite builds its fixture from `tests/fixtures/docker-image/Dockerfile` and pulls `busybox:1.36` if it is not already cached. It creates uniquely named resources and cleans them up after each test. CI runs the suite on an Ubuntu GitHub-hosted runner after checking daemon availability with `docker info`.
