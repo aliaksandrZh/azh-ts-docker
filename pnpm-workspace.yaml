@@ -1,0 +1,2 @@
+minimumReleaseAgeExclude:
+  - '@aliaksandrzh/azh-ts-toolkit@0.0.1'
