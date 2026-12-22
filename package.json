@@ -30,6 +30,6 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "azh-ts-toolkit": "github:aliaksandrZh/azh-ts-toolkit"
+    "azh-ts-toolkit": "workspace:*"
   }
 }
