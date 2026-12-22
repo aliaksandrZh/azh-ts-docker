@@ -25,14 +25,9 @@ jobs:
           registry-url: https://npm.pkg.github.com
           scope: "@aliaksandrzh"
 
-      - name: Configure GitHub Packages authentication
-        run: |
-          echo "@aliaksandrzh:registry=https://npm.pkg.github.com" >> .npmrc
-          echo "//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}" >> .npmrc
+      - run: pnpm install --no-frozen-lockfile
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - run: pnpm install --no-frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test:unit
       - run: pnpm build
