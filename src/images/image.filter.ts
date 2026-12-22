@@ -1,0 +1,13 @@
+import type { ImageSummary, ListImagesOptions } from "../types/docker.types.ts";
+
+export function filterImages(
+  images: ImageSummary[],
+  options: ListImagesOptions = {},
+): ImageSummary[] {
+  if (!options.name) return images;
+
+  return images.filter((image) => image.references.some((reference) => {
+    options.name!.lastIndex = 0;
+    return options.name!.test(reference);
+  }));
+}
