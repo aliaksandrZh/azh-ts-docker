@@ -63,6 +63,74 @@ describe("Docker driver result normalization", () => {
     expect((await client.listImages({ name: /^busybox:/ })).map((image) => image.id)).toEqual(["sha256:tagged"]);
   });
 
+  it("inspects an HTTP container and returns null for a missing one", async () => {
+    server = createServer((request, response) => {
+      response.setHeader("content-type", "application/json");
+      if (request.url === "/containers/container-1/json") {
+        response.end(JSON.stringify({
+          Id: "container-1",
+          Name: "/agent-one",
+          Created: "2026-04-04T10:15:12.123456789Z",
+          State: { Status: "running", Running: true },
+          Config: { Image: "busybox:1.36" },
+        }));
+        return;
+      }
+      response.statusCode = 404;
+      response.end(JSON.stringify({ message: "No such container: missing" }));
+    });
+    await new Promise<void>((resolve) => server!.listen(0, "127.0.0.1", resolve));
+    const { port } = server.address() as AddressInfo;
+    const client = createDockerClient({ mode: "http", host: "127.0.0.1", port });
+
+    const inspect = await client.inspectContainer("container-1");
+    expect(inspect).toEqual({
+      id: "container-1",
+      name: "agent-one",
+      image: "busybox:1.36",
+      state: "running",
+      running: true,
+      status: "running",
+      createdAt: new Date("2026-04-04T10:15:12.123Z"),
+    });
+    expect(await client.inspectContainer("missing")).toBeNull();
+  });
+
+  it("inspects a Docker CLI container and returns null for a missing one", async () => {
+    directory = await mkdtemp(join(tmpdir(), "azh-docker-driver-test-"));
+    const executable = join(directory, "fake-docker");
+    await writeFile(executable, `#!/usr/bin/env node
+const args = process.argv.slice(2);
+const id = args[args.length - 1];
+if (args[0] === "inspect" && id === "container-2") {
+  console.log(JSON.stringify({
+    Id: "container-2",
+    Name: "/agent-two",
+    Created: "2026-04-04T10:15:12.123456789Z",
+    State: { Status: "exited", Running: false },
+    Config: { Image: "busybox:1.36" },
+  }));
+} else {
+  process.stderr.write("Error: No such object: missing");
+  process.exit(1);
+}
+`);
+    await chmod(executable, 0o755);
+    const client = createDockerClient({ mode: "cli", executable });
+
+    const inspect = await client.inspectContainer("container-2");
+    expect(inspect).toEqual({
+      id: "container-2",
+      name: "agent-two",
+      image: "busybox:1.36",
+      state: "exited",
+      running: false,
+      status: "exited",
+      createdAt: new Date("2026-04-04T10:15:12.123Z"),
+    });
+    expect(await client.inspectContainer("missing")).toBeNull();
+  });
+
   it("normalizes Docker CLI container and image list output", async () => {
     directory = await mkdtemp(join(tmpdir(), "azh-docker-driver-test-"));
     const executable = join(directory, "fake-docker");

@@ -8,6 +8,9 @@ export class DockerClient {
     async listContainers(options = {}) {
         return filterContainers(await this.driver.listContainers(), options);
     }
+    inspectContainer(id) {
+        return this.driver.inspectContainer(id);
+    }
     createContainer(plan) {
         return this.driver.createContainer(plan);
     }

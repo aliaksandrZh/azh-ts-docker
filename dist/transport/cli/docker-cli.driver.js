@@ -9,6 +9,25 @@ export class DockerCliDriver {
         const output = await this.transport.run(["ps", "--all", "--no-trunc", "--format", "json"], "list containers");
         return parseJsonLines(output, "list containers").map(normalizeCliContainer);
     }
+    async inspectContainer(id) {
+        let output;
+        try {
+            output = await this.transport.run(["inspect", "--type", "container", id], `inspect container '${id}'`);
+        }
+        catch (error) {
+            if (error instanceof DockerError && /no such object/i.test(error.stderr ?? error.message))
+                return null;
+            throw error;
+        }
+        const rows = parseJsonLines(output, `inspect container '${id}'`);
+        const row = rows[0];
+        if (!row) {
+            throw new DockerError(`Docker CLI inspect container '${id}' returned no container`, {
+                operation: "inspect container",
+            });
+        }
+        return normalizeCliInspect(row);
+    }
     async createContainer(plan) {
         const args = ["create", "--init", "--restart", "no", "--name", plan.name];
         for (const value of plan.env)
@@ -129,6 +148,18 @@ function normalizeState(state) {
     const supported = new Set(["created", "restarting", "running", "removing", "paused", "exited", "dead"]);
     const value = state?.toLowerCase();
     return supported.has(value ?? "") ? value : "unknown";
+}
+function normalizeCliInspect(row) {
+    const created = row.Created !== undefined ? Date.parse(row.Created) : Number.NaN;
+    return {
+        id: row.Id ?? "",
+        name: (row.Name ?? "").replace(/^\//, ""),
+        image: row.Config?.Image ?? "",
+        state: normalizeState(row.State?.Status),
+        running: row.State?.Running ?? false,
+        status: row.State?.Status ?? "unknown",
+        createdAt: Number.isNaN(created) ? null : new Date(created),
+    };
 }
 function parseJsonLines(output, operation) {
     if (!output)

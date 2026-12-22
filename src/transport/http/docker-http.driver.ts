@@ -3,6 +3,7 @@ import { stat } from "node:fs/promises";
 import { DockerError } from "../../errors/docker.error.ts";
 import type {
   IBuildImageOptions,
+  IContainerInspect,
   IContainerOptions,
   IContainerSummary,
   IDeleteContainerOptions,
@@ -21,6 +22,16 @@ export class DockerHttpDriver implements DockerDriver {
     const response = await this.transport.request("GET", "/containers/json?all=1");
     const entries = parseJson<DockerContainerApiEntry[]>(response, "list containers", [200]);
     return entries.map(normalizeApiContainer);
+  }
+
+  async inspectContainer(id: string): Promise<IContainerInspect | null> {
+    const response = await this.transport.request(
+      "GET",
+      `/containers/${encodeURIComponent(id)}/json`,
+    );
+    if (response.status === 404) return null;
+    const entry = parseJson<DockerInspectApiEntry>(response, `inspect container '${id}'`, [200]);
+    return normalizeApiInspect(entry);
   }
 
   async createContainer(plan: IContainerOptions): Promise<string> {
@@ -249,6 +260,27 @@ function normalizeApiImage(entry: DockerImageApiEntry): IImageSummary {
 function normalizeState(state: string | undefined): IContainerSummary["state"] {
   const supported = new Set(["created", "restarting", "running", "removing", "paused", "exited", "dead"]);
   return supported.has(state ?? "") ? state as IContainerSummary["state"] : "unknown";
+}
+
+interface DockerInspectApiEntry {
+  Id?: string;
+  Name?: string;
+  Created?: string;
+  State?: { Status?: string; Running?: boolean } | null;
+  Config?: { Image?: string } | null;
+}
+
+function normalizeApiInspect(entry: DockerInspectApiEntry): IContainerInspect {
+  const created = entry.Created !== undefined ? Date.parse(entry.Created) : Number.NaN;
+  return {
+    id: entry.Id ?? "",
+    name: (entry.Name ?? "").replace(/^\//, ""),
+    image: entry.Config?.Image ?? "",
+    state: normalizeState(entry.State?.Status),
+    running: entry.State?.Running ?? false,
+    status: entry.State?.Status ?? "unknown",
+    createdAt: Number.isNaN(created) ? null : new Date(created),
+  };
 }
 
 function parseJson<T>(response: DockerHttpResponse, operation: string, allowedStatuses: number[]): T {
