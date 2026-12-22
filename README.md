@@ -6,14 +6,13 @@ Requires Node.js 26 or newer.
 
 ## Install
 
-Configure pnpm to use GitHub Packages for the `@aliaksandrzh` scope:
+The repository configures the `@aliaksandrzh` scope to use GitHub Packages in `.npmrc`. Configure authentication in your user-level `~/.npmrc`:
 
 ```ini
-@aliaksandrzh:registry=https://npm.pkg.github.com
 //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}
 ```
 
-Set `NODE_AUTH_TOKEN` to a GitHub token with `read:packages` permission, then install:
+Set `NODE_AUTH_TOKEN` in your shell to a GitHub token with `read:packages` permission, then install:
 
 ```sh
 pnpm add @aliaksandrzh/azh-ts-docker
