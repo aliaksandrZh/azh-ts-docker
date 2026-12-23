@@ -38,6 +38,10 @@ export class DockerClient implements IDockerClient {
     return this.driver.stopContainer(id, options);
   }
 
+  waitContainer(id: string): Promise<number> {
+    return this.driver.waitContainer(id);
+  }
+
   deleteContainer(id: string, options: IDeleteContainerOptions = {}): Promise<void> {
     return this.driver.deleteContainer(id, options);
   }
