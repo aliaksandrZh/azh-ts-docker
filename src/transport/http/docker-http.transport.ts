@@ -29,6 +29,7 @@ export class DockerHttpTransport {
     path: string,
     body: string | Buffer | null = null,
     headers: OutgoingHttpHeaders = {},
+    timeouts: { readTimeoutMs?: number } = {},
   ): Promise<DockerHttpResponse> {
     return new Promise((resolve, reject) => {
       const request = http.request(this.requestOptions(method, path, body, headers), (response) => {
@@ -42,7 +43,7 @@ export class DockerHttpTransport {
         });
       });
 
-      this.configureTimeouts(request, method, path);
+      this.configureTimeouts(request, method, path, timeouts.readTimeoutMs ?? this.settings.readTimeoutMs);
       request.on("error", reject);
       if (body !== null) request.write(body);
       request.end();
@@ -97,7 +98,12 @@ export class DockerHttpTransport {
     };
   }
 
-  private configureTimeouts(request: http.ClientRequest, method: string, path: string): void {
+  private configureTimeouts(
+    request: http.ClientRequest,
+    method: string,
+    path: string,
+    readTimeoutMs = this.settings.readTimeoutMs,
+  ): void {
     const connectTimer = setTimeout(() => {
       request.destroy(new DockerError(`Docker HTTP ${method} ${path} timed out connecting`, {
         operation: `${method} ${path}`,
@@ -108,13 +114,17 @@ export class DockerHttpTransport {
     request.on("socket", (socket) => {
       const onConnected = () => {
         clearTimeout(connectTimer);
-        onSocketTimeout = () => {
-          request.destroy(new DockerError(`Docker HTTP ${method} ${path} timed out waiting for data`, {
-            operation: `${method} ${path}`,
-          }));
-        };
-        socket.setTimeout(this.settings.readTimeoutMs);
-        socket.once("timeout", onSocketTimeout);
+        if (readTimeoutMs > 0) {
+          onSocketTimeout = () => {
+            request.destroy(new DockerError(`Docker HTTP ${method} ${path} timed out waiting for data`, {
+              operation: `${method} ${path}`,
+            }));
+          };
+          socket.setTimeout(readTimeoutMs);
+          socket.once("timeout", onSocketTimeout);
+        } else {
+          socket.setTimeout(0);
+        }
       };
 
       if (socket.connecting) {

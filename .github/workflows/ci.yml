@@ -28,7 +28,7 @@ jobs:
           registry-url: https://npm.pkg.github.com
           scope: "@aliaksandrzh"
 
-      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm install --fix-lockfile --no-frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm test:unit
       - name: Check Docker daemon

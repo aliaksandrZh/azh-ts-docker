@@ -1,2 +1,3 @@
 minimumReleaseAgeExclude:
   - '@aliaksandrzh/azh-ts-toolkit@0.0.1'
+  - '@aliaksandrzh/azh-ts-toolkit@0.0.2'

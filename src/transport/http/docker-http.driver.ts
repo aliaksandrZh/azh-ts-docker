@@ -88,6 +88,35 @@ export class DockerHttpDriver implements DockerDriver {
       `/containers/${encodeURIComponent(id)}/stop?t=${timeout}`,
     );
     assertStatus(response, `stop container '${id}'`, [204, 304]);
+    await this.waitContainer(id);
+  }
+
+  private async waitContainer(id: string): Promise<number> {
+    const response = await this.transport.request(
+      "POST",
+      `/containers/${encodeURIComponent(id)}/wait?condition=not-running`,
+      null,
+      {},
+      { readTimeoutMs: 0 },
+    );
+    const result = parseJson<{ StatusCode?: unknown; Error?: { Message?: unknown } | null }>(
+      response,
+      `wait for container '${id}'`,
+      [200],
+    );
+    if (typeof result.StatusCode !== "number" || !Number.isSafeInteger(result.StatusCode) || result.StatusCode < 0) {
+      throw new DockerError(`Docker wait for container '${id}' returned an invalid exit code`, {
+        operation: "wait container",
+        statusCode: response.status,
+      });
+    }
+    if (typeof result.Error?.Message === "string" && result.Error.Message.length > 0) {
+      throw new DockerError(`Docker wait for container '${id}' failed: ${result.Error.Message}`, {
+        operation: "wait container",
+        statusCode: response.status,
+      });
+    }
+    return result.StatusCode;
   }
 
   async deleteContainer(id: string, options: IDeleteContainerOptions): Promise<void> {

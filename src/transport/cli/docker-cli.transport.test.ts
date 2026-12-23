@@ -21,6 +21,17 @@ describe("DockerCliTransport", () => {
     expect(JSON.parse(output)).toEqual(["create", "--name", "container; echo unsafe"]);
   });
 
+  it("allows a blocking command to exceed the configured command timeout", async () => {
+    directory = await mkdtemp(join(tmpdir(), "azh-docker-cli-test-"));
+    const executable = await createExecutable(
+      directory,
+      "setTimeout(() => process.stdout.write('completed'), 50);\n",
+    );
+    const transport = new DockerCliTransport({ mode: "cli", executable, timeoutMs: 1 });
+
+    await expect(transport.run(["wait", "container-id"], "wait for container", 0)).resolves.toBe("completed");
+  });
+
   it("preserves exit code and stderr on command failure", async () => {
     directory = await mkdtemp(join(tmpdir(), "azh-docker-cli-test-"));
     const executable = await createExecutable(directory, "process.stderr.write('daemon unavailable'); process.exit(17);\n");

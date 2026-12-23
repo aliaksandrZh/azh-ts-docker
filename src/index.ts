@@ -17,5 +17,6 @@ export type {
   IImageSummary,
   IListContainersOptions,
   IListImagesOptions,
+  IStartContainerOptions,
   IStopContainerOptions,
 } from "./core/docker.types.ts";

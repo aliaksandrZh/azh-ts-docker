@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@aliaksandrzh/azh-ts-toolkit':
-        specifier: ^0.0.1
-        version: 0.0.1
+        specifier: ^0.0.2
+        version: 0.0.2
     devDependencies:
       '@types/node':
         specifier: 26.6.12
@@ -201,9 +201,6 @@ importers:
 
 packages:
 
-  '@aliaksandrzh/azh-ts-toolkit@0.0.1':
-    resolution: {integrity: sha512-BLoPLTCwqnz7l5xSUy323G07UMkFrgFQDWNQTD71wFAalg0ewlb7+OBqqWtCTL5DAMByg74SKwelvrIZToCvGQ==, tarball: https://npm.pkg.github.com/download/@aliaksandrzh/azh-ts-toolkit/0.0.1/0a690c726424f75ff2c0472bbeedda73de506ae7}
-    engines: {node: '>=26'}
 
   '@jridgewell/resolve-uri@3.1.3':
     resolution: {integrity: sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g==}
@@ -736,7 +733,6 @@ packages:
 
 snapshots:
 
-  '@aliaksandrzh/azh-ts-toolkit@0.0.1': {}
 
   '@jridgewell/resolve-uri@3.1.3': {}
 

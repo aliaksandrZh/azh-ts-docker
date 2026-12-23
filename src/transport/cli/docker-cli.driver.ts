@@ -26,7 +26,7 @@ export class DockerCliDriver implements DockerDriver {
   async inspectContainer(id: string): Promise<IContainerInspect | null> {
     let output: string;
     try {
-      output = await this.transport.run(["inspect", "--type", "container", id], `inspect container '${id}'`);
+      output = await this.transport.run(["inspect", "--type", "container", "--format", "{{json .}}", id], `inspect container '${id}'`);
     } catch (error) {
       if (error instanceof DockerError && /no such object/i.test(error.stderr ?? error.message)) return null;
       throw error;
@@ -71,11 +71,29 @@ export class DockerCliDriver implements DockerDriver {
       ["inspect", "--type", "container", "--format", "{{.State.Running}}", id],
       `inspect container '${id}' before stop`,
     );
-    if (running.toLowerCase() !== "true") return;
-    await this.transport.run(
-      ["stop", "--time", String(options.timeoutSeconds ?? 10), id],
-      `stop container '${id}'`,
-    );
+    if (running.toLowerCase() === "true") {
+      await this.transport.run(
+        ["stop", "--time", String(options.timeoutSeconds ?? 10), id],
+        `stop container '${id}'`,
+      );
+    }
+    await this.waitContainer(id);
+  }
+
+  private async waitContainer(id: string): Promise<number> {
+    const output = await this.transport.run(["wait", id], `wait for container '${id}'`, 0);
+    if (!/^\d+$/.test(output)) {
+      throw new DockerError(`Docker CLI wait for container '${id}' returned an invalid exit code`, {
+        operation: "wait container",
+      });
+    }
+    const exitCode = Number(output);
+    if (!Number.isSafeInteger(exitCode)) {
+      throw new DockerError(`Docker CLI wait for container '${id}' returned an invalid exit code`, {
+        operation: "wait container",
+      });
+    }
+    return exitCode;
   }
 
   async deleteContainer(id: string, options: IDeleteContainerOptions): Promise<void> {
