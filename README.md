@@ -33,7 +33,7 @@ const docker = createDockerClient({
   socketPath: "/var/run/docker.sock",
 });
 
-const containers = await docker.list({
+const containers = await docker.listContainers({
   status: ["running", "exited"],
   name: /^worker-/,
 });
@@ -96,7 +96,7 @@ await docker.deleteImage("worker:dev");
 
 ### Return values and errors
 
-`createContainer()` returns the container ID. `startContainer()` starts the container and waits until Docker reports it is running; its optional `timeoutMs` and `pollIntervalMs` settings control the state wait. `stopContainer()` stops it and waits until Docker reports it is no longer running, using the Docker Engine wait endpoint in HTTP mode or `docker wait` in CLI mode. The blocking stop wait is not limited by the regular request/command timeout. List methods return normalized summaries with the same shape in HTTP and CLI modes. Destructive operations do not force-remove resources by default. Set `force` explicitly when forced removal is intended.
+`createContainer()` returns the container ID. `startContainer()` starts the container and waits until Docker reports it is running; it throws `DockerError` if the container exits, is removed, or does not reach running before the timeout. Its optional `timeoutMs` and `pollIntervalMs` settings control the state wait (defaults: 30 seconds and 1 second). `stopContainer()` stops it and waits until Docker reports it is no longer running, using the Docker Engine wait endpoint in HTTP mode or `docker wait` in CLI mode. The blocking stop wait is not limited by the regular request/command timeout. List methods return normalized summaries with the same shape in HTTP and CLI modes. Destructive operations do not force-remove resources by default. Set `force` explicitly when forced removal is intended.
 
 Operation failures throw `DockerError`, which includes the operation and, when available, the HTTP status code, CLI exit code, and stderr text.
 
