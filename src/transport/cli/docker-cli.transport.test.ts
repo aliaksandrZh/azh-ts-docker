@@ -25,7 +25,7 @@ describe("DockerCliTransport", () => {
     directory = await mkdtemp(join(tmpdir(), "azh-docker-cli-test-"));
     const executable = await createExecutable(
       directory,
-      "setTimeout(() => process.stdout.write('completed'), 50);\\n",
+      "setTimeout(() => process.stdout.write('completed'), 50);\n",
     );
     const transport = new DockerCliTransport({ mode: "cli", executable, timeoutMs: 1 });
 
