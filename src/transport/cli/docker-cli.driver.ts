@@ -80,7 +80,7 @@ export class DockerCliDriver implements DockerDriver {
 
   async waitContainer(id: string): Promise<number> {
     const output = await this.transport.run(["wait", id], `wait for container '${id}'`, 0);
-    if (!/^\\d+$/.test(output)) {
+    if (!/^\d+$/.test(output)) {
       throw new DockerError(`Docker CLI wait for container '${id}' returned an invalid exit code`, {
         operation: "wait container",
       });
