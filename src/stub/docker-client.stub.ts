@@ -122,7 +122,8 @@ export class DockerClientStub implements IDockerClient {
     for (const resolve of record.waiters.splice(0)) resolve();
   }
 
-  async waitContainer(id: string): Promise<number> {
+  async startAndWaitContainer(id: string): Promise<number> {
+    await this.startContainer(id);
     const record = this.requireContainer(id, "wait for container");
     if (!record.running) return 0;
     return new Promise((resolve) => record.waiters.push(() => resolve(0)));
