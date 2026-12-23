@@ -112,7 +112,7 @@ pnpm build
 
 The unit suite does not require Docker. The integration suite uses a real Docker daemon and tests both HTTP and CLI transports, including image build/list/delete and container create/list/start/stop/delete.
 
-The integration suite builds its fixture from `tests/fixtures/docker-image/Dockerfile` and pulls `busybox:1.36` if it is not already cached. It creates uniquely named resources and cleans them up after each test. CI runs the suite on an Ubuntu GitHub-hosted runner after checking daemon availability with `docker info`.
+The integration suite builds its fixture from `tests/fixtures/docker-image/Dockerfile` and pulls `busybox:1.36` if it is not already cached. It creates uniquely named resources, exercises `waitContainer()` while the container is running, and cleans resources up after each test. Both HTTP and CLI transports are covered. CI runs the suite on an Ubuntu GitHub-hosted runner after checking daemon availability with `docker info`.
 
 ```sh
 DOCKER_INTEGRATION=1 pnpm test:integration
