@@ -116,15 +116,11 @@ export class DockerClientStub implements IDockerClient {
   }
 
   async stopContainer(id: string, _options: IStopContainerOptions = {}): Promise<void> {
-    const record = this.requireContainer(id, "stop container");
-    record.running = false;
+    this.requireContainer(id, "stop container").running = false;
   }
 
   async deleteContainer(id: string, _options: IDeleteContainerOptions = {}): Promise<void> {
-    const record = this.containers.get(id);
-    if (record === undefined) throw missing(id, "delete container");
-    record.running = false;
-    this.containers.delete(id);
+    if (!this.containers.delete(id)) throw missing(id, "delete container");
   }
 
   async listImages(_options: IListImagesOptions = {}): Promise<IImageSummary[]> {
