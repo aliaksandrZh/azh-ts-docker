@@ -16,6 +16,7 @@ import type {
 interface ContainerRecord {
   running: boolean;
   image: string;
+  waiters: Array<() => void>;
 }
 
 /**
@@ -94,7 +95,7 @@ export class DockerClientStub implements IDockerClient {
     if (this.containers.has(plan.name)) {
       throw conflict(plan.name, "create container");
     }
-    this.containers.set(plan.name, { running: false, image: plan.image });
+    this.containers.set(plan.name, { running: false, image: plan.image, waiters: [] });
     return plan.name;
   }
 
@@ -116,11 +117,23 @@ export class DockerClientStub implements IDockerClient {
   }
 
   async stopContainer(id: string, _options: IStopContainerOptions = {}): Promise<void> {
-    this.requireContainer(id, "stop container").running = false;
+    const record = this.requireContainer(id, "stop container");
+    record.running = false;
+    for (const resolve of record.waiters.splice(0)) resolve();
+  }
+
+  async waitContainer(id: string): Promise<number> {
+    const record = this.requireContainer(id, "wait for container");
+    if (!record.running) return 0;
+    return new Promise((resolve) => record.waiters.push(() => resolve(0)));
   }
 
   async deleteContainer(id: string, _options: IDeleteContainerOptions = {}): Promise<void> {
-    if (!this.containers.delete(id)) throw missing(id, "delete container");
+    const record = this.containers.get(id);
+    if (record === undefined) throw missing(id, "delete container");
+    record.running = false;
+    for (const resolve of record.waiters.splice(0)) resolve();
+    this.containers.delete(id);
   }
 
   async listImages(_options: IListImagesOptions = {}): Promise<IImageSummary[]> {
