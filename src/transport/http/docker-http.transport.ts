@@ -118,6 +118,9 @@ export class DockerHttpTransport {
           socket.setTimeout(readTimeoutMs);
           socket.once("timeout", onSocketTimeout);
         }
+        else {
+          socket.setTimeout(0);
+        }
       };
 
       if (socket.connecting) {
