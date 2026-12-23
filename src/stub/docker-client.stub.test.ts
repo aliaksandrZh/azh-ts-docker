@@ -32,6 +32,18 @@ describe("DockerClientStub", () => {
       expect(stub.containerRunning("worker-1")).toBe(false);
     });
 
+    it("waits for a started container to stop", async () => {
+      const stub = new DockerClientStub();
+      await stub.createContainer(plan("worker-1"));
+
+      const waiting = stub.startAndWaitContainer("worker-1");
+      await new Promise((resolve) => setImmediate(resolve));
+      expect(stub.containerRunning("worker-1")).toBe(true);
+
+      await stub.stopContainer("worker-1");
+      await expect(waiting).resolves.toBe(0);
+    });
+
     it("forgets a deleted container", async () => {
       const stub = new DockerClientStub();
       await stub.createContainer(plan("worker-1"));
