@@ -96,7 +96,7 @@ await docker.deleteImage("worker:dev");
 
 ### Return values and errors
 
-`createContainer()` returns the container ID. `startContainer()` starts the container. `stopContainer()` stops it and waits until Docker reports it is no longer running, using the Docker Engine wait endpoint in HTTP mode or `docker wait` in CLI mode. The wait is not limited by the regular request/command timeout. List methods return normalized summaries with the same shape in HTTP and CLI modes. Destructive operations do not force-remove resources by default. Set `force` explicitly when forced removal is intended.
+`createContainer()` returns the container ID. `startContainer()` starts the container and waits until Docker reports it is running; its optional `timeoutMs` and `pollIntervalMs` settings control the state wait. `stopContainer()` stops it and waits until Docker reports it is no longer running, using the Docker Engine wait endpoint in HTTP mode or `docker wait` in CLI mode. The blocking stop wait is not limited by the regular request/command timeout. List methods return normalized summaries with the same shape in HTTP and CLI modes. Destructive operations do not force-remove resources by default. Set `force` explicitly when forced removal is intended.
 
 Operation failures throw `DockerError`, which includes the operation and, when available, the HTTP status code, CLI exit code, and stderr text.
 
