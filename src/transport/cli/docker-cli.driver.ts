@@ -26,7 +26,7 @@ export class DockerCliDriver implements DockerDriver {
   async inspectContainer(id: string): Promise<IContainerInspect | null> {
     let output: string;
     try {
-      output = await this.transport.run(["inspect", "--type", "container", id], `inspect container '${id}'`);
+      output = await this.transport.run(["inspect", "--type", "container", "--format", "{{json .}}", id], `inspect container '${id}'`);
     } catch (error) {
       if (error instanceof DockerError && /no such object/i.test(error.stderr ?? error.message)) return null;
       throw error;
