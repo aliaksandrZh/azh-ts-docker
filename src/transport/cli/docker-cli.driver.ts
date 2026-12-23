@@ -71,14 +71,16 @@ export class DockerCliDriver implements DockerDriver {
       ["inspect", "--type", "container", "--format", "{{.State.Running}}", id],
       `inspect container '${id}' before stop`,
     );
-    if (running.toLowerCase() !== "true") return;
-    await this.transport.run(
-      ["stop", "--time", String(options.timeoutSeconds ?? 10), id],
-      `stop container '${id}'`,
-    );
+    if (running.toLowerCase() === "true") {
+      await this.transport.run(
+        ["stop", "--time", String(options.timeoutSeconds ?? 10), id],
+        `stop container '${id}'`,
+      );
+    }
+    await this.waitContainer(id);
   }
 
-  async waitContainer(id: string): Promise<number> {
+  private async waitContainer(id: string): Promise<number> {
     const output = await this.transport.run(["wait", id], `wait for container '${id}'`, 0);
     if (!/^\d+$/.test(output)) {
       throw new DockerError(`Docker CLI wait for container '${id}' returned an invalid exit code`, {
