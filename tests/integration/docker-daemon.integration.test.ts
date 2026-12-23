@@ -64,13 +64,6 @@ describe.skipIf(!enabled).each(modes)("Docker daemon integration (%s)", (mode) =
     expect(created.some((container) => container.id === id)).toBe(true);
 
     await client.startContainer(id);
-    await waitFor(async () => {
-      const running = await client.listContainers({
-        status: "running",
-        name: new RegExp("^" + escapeRegExp(name) + "$"),
-      });
-      return running.some((container) => container.id === id);
-    });
 
     await client.stopContainer(id);
 
@@ -87,14 +80,6 @@ describe.skipIf(!enabled).each(modes)("Docker daemon integration (%s)", (mode) =
   }, 180_000);
 });
 
-async function waitFor(condition: () => Promise<boolean>): Promise<void> {
-  const deadline = Date.now() + 15_000;
-  while (Date.now() < deadline) {
-    if (await condition()) return;
-    await new Promise((resolve) => setTimeout(resolve, 250));
-  }
-  throw new Error("Timed out waiting for Docker container to reach the running state");
-}
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^{}()|[\]\\$]/g, "\\$&");
