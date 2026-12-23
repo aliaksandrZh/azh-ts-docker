@@ -33,7 +33,7 @@ const docker = createDockerClient({
   socketPath: "/var/run/docker.sock",
 });
 
-const containers = await docker.listContainers({
+const containers = await docker.list({
   status: ["running", "exited"],
   name: /^worker-/,
 });
@@ -72,11 +72,11 @@ const id = await docker.createContainer({
 });
 
 await docker.startContainer(id);
-await docker.stopContainer(id);
+await docker.stopContainer(id, { timeoutSeconds: 10 });
 await docker.deleteContainer(id, { force: false, removeVolumes: false });
 ```
 
-`listContainers()` returns all containers, including stopped containers. Its optional `status` filter accepts one state or an array of states. Its `name` filter is a JavaScript `RegExp` matched against any container name. The regular-expression filter is applied in the shared client layer so both transports behave consistently.
+`list()` returns all containers, including stopped containers. Its optional `status` filter accepts one state or an array of states. Its `name` filter is a JavaScript `RegExp` matched against any container name. The regular-expression filter is applied in the shared client layer so both transports behave consistently.
 
 ### Images
 
