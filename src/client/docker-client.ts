@@ -38,7 +38,8 @@ export class DockerClient implements IDockerClient {
     return this.driver.stopContainer(id, options);
   }
 
-  waitContainer(id: string): Promise<number> {
+  async startAndWaitContainer(id: string): Promise<number> {
+    await this.startContainer(id);
     return this.driver.waitContainer(id);
   }
 
