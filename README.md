@@ -71,7 +71,8 @@ const id = await docker.createContainer({
   network: "bridge",
 });
 
-const exitCode = await docker.startAndWaitContainer(id);
+await docker.startContainer(id);
+await docker.stopContainer(id);
 await docker.deleteContainer(id, { force: false, removeVolumes: false });
 ```
 
@@ -95,7 +96,7 @@ await docker.deleteImage("worker:dev");
 
 ### Return values and errors
 
-`createContainer()` returns the container ID. `startAndWaitContainer()` starts the container, blocks until it stops, and returns its exit code. The package performs the wait internally through the Docker Engine wait endpoint in HTTP mode or `docker wait` in CLI mode; it is not limited by the regular request/command timeout. List methods return normalized summaries with the same shape in HTTP and CLI modes. Destructive operations do not force-remove resources by default. Set `force` explicitly when forced removal is intended.
+`createContainer()` returns the container ID. `startContainer()` starts the container. `stopContainer()` stops it and waits until Docker reports it is no longer running, using the Docker Engine wait endpoint in HTTP mode or `docker wait` in CLI mode. The wait is not limited by the regular request/command timeout. List methods return normalized summaries with the same shape in HTTP and CLI modes. Destructive operations do not force-remove resources by default. Set `force` explicitly when forced removal is intended.
 
 Operation failures throw `DockerError`, which includes the operation and, when available, the HTTP status code, CLI exit code, and stderr text.
 
@@ -111,7 +112,7 @@ pnpm build
 
 The unit suite does not require Docker. The integration suite uses a real Docker daemon and tests both HTTP and CLI transports, including image build/list/delete and container create/list/start/stop/delete.
 
-The integration suite builds its fixture from `tests/fixtures/docker-image/Dockerfile` and pulls `busybox:1.36` if it is not already cached. It creates uniquely named resources, exercises `startAndWaitContainer()` while the container is running, and cleans resources up after each test. Both HTTP and CLI transports are covered. CI runs the suite on an Ubuntu GitHub-hosted runner after checking daemon availability with `docker info`.
+The integration suite builds its fixture from `tests/fixtures/docker-image/Dockerfile` and pulls `busybox:1.36` if it is not already cached. It creates uniquely named resources, exercises start and stop, and cleans resources up after each test. Both HTTP and CLI transports are covered; `stopContainer()` uses the native wait operation internally. CI runs the suite on an Ubuntu GitHub-hosted runner after checking daemon availability with `docker info`.
 
 ```sh
 DOCKER_INTEGRATION=1 pnpm test:integration
