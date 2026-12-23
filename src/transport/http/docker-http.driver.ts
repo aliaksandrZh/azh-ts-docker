@@ -88,9 +88,10 @@ export class DockerHttpDriver implements DockerDriver {
       `/containers/${encodeURIComponent(id)}/stop?t=${timeout}`,
     );
     assertStatus(response, `stop container '${id}'`, [204, 304]);
+    await this.waitContainer(id);
   }
 
-  async waitContainer(id: string): Promise<number> {
+  private async waitContainer(id: string): Promise<number> {
     const response = await this.transport.request(
       "POST",
       `/containers/${encodeURIComponent(id)}/wait?condition=not-running`,
