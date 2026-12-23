@@ -15,7 +15,7 @@ export class DockerCliTransport {
     this.timeoutMs = options.timeoutMs ?? 120_000;
   }
 
-  run(args: string[], operation: string): Promise<string> {
+  run(args: string[], operation: string, timeoutMs = this.timeoutMs): Promise<string> {
     return new Promise((resolve, reject) => {
       const child = spawn(this.executable, args, {
         cwd: this.cwd,
@@ -51,20 +51,20 @@ export class DockerCliTransport {
         }));
       });
 
-      const timeout = setTimeout(() => {
+      const timeout = timeoutMs > 0 ? setTimeout(() => {
         timedOut = true;
         child.kill("SIGTERM");
         setTimeout(() => child.kill("SIGKILL"), 1_000).unref();
-      }, this.timeoutMs);
+      }, timeoutMs) : undefined;
 
       child.once("close", (code, signal) => {
-        clearTimeout(timeout);
+        if (timeout) clearTimeout(timeout);
         if (settled) return;
         settled = true;
         const out = Buffer.concat(stdout).toString("utf8").trim();
         const err = Buffer.concat(stderr).toString("utf8").trim();
         if (timedOut) {
-          reject(new DockerError(`Docker CLI ${operation} timed out after ${this.timeoutMs}ms`, {
+          reject(new DockerError(`Docker CLI ${operation} timed out after ${timeoutMs}ms`, {
             operation,
             exitCode: code,
             stderr: err,
