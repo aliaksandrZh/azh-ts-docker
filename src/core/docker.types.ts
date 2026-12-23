@@ -90,7 +90,6 @@ export interface IDockerClient {
   createContainer(plan: IContainerOptions): Promise<string>;
   startContainer(id: string): Promise<void>;
   stopContainer(id: string, options?: IStopContainerOptions): Promise<void>;
-  startAndWaitContainer(id: string): Promise<number>;
   deleteContainer(id: string, options?: IDeleteContainerOptions): Promise<void>;
   listImages(options?: IListImagesOptions): Promise<IImageSummary[]>;
   buildImage(options: IBuildImageOptions): Promise<void>;
