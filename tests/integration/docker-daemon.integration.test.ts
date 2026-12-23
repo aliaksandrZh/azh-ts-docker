@@ -64,6 +64,11 @@ describe.skipIf(!enabled).each(modes)("Docker daemon integration (%s)", (mode) =
     expect(created.some((container) => container.id === id)).toBe(true);
 
     await client.startContainer(id);
+    const running = await client.listContainers({
+      status: "running",
+      name: new RegExp("^" + escapeRegExp(name) + "$"),
+    });
+    expect(running.some((container) => container.id === id)).toBe(true);
 
     await client.stopContainer(id);
 
