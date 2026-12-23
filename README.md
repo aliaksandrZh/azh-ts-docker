@@ -72,6 +72,7 @@ const id = await docker.createContainer({
 });
 
 await docker.startContainer(id);
+const exitCode = await docker.waitContainer(id);
 await docker.stopContainer(id, { timeoutSeconds: 10 });
 await docker.deleteContainer(id, { force: false, removeVolumes: false });
 ```
@@ -96,7 +97,7 @@ await docker.deleteImage("worker:dev");
 
 ### Return values and errors
 
-`createContainer()` returns the container ID. List methods return normalized summaries with the same shape in HTTP and CLI modes. Destructive operations do not force-remove resources by default. Set `force` explicitly when forced removal is intended.
+`createContainer()` returns the container ID. `waitContainer()` blocks until the container stops and returns its exit code. It uses the Docker Engine wait endpoint in HTTP mode and `docker wait` in CLI mode; waiting is not limited by the regular request/command timeout. List methods return normalized summaries with the same shape in HTTP and CLI modes. Destructive operations do not force-remove resources by default. Set `force` explicitly when forced removal is intended.
 
 Operation failures throw `DockerError`, which includes the operation and, when available, the HTTP status code, CLI exit code, and stderr text.
 
