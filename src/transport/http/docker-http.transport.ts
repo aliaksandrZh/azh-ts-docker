@@ -98,7 +98,12 @@ export class DockerHttpTransport {
     };
   }
 
-  private configureTimeouts(request: http.ClientRequest, method: string, path: string, readTimeoutMs: number): void {
+  private configureTimeouts(
+    request: http.ClientRequest,
+    method: string,
+    path: string,
+    readTimeoutMs = this.settings.readTimeoutMs,
+  ): void {
     const connectTimer = setTimeout(() => {
       request.destroy(new DockerError(`Docker HTTP ${method} ${path} timed out connecting`, {
         operation: `${method} ${path}`,
