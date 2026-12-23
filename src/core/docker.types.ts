@@ -75,6 +75,11 @@ export type IDeleteContainerOptions = Partial<{
   removeVolumes: boolean;
 }>
 
+export type IStartContainerOptions = Partial<{
+  timeoutMs: number;
+  pollIntervalMs: number;
+}>
+
 export type IStopContainerOptions = Partial<{
   timeoutSeconds: number;
 }>
@@ -88,7 +93,7 @@ export interface IDockerClient {
   listContainers(options?: IListContainersOptions): Promise<IContainerSummary[]>;
   inspectContainer(id: string): Promise<IContainerInspect | null>;
   createContainer(plan: IContainerOptions): Promise<string>;
-  startContainer(id: string): Promise<void>;
+  startContainer(id: string, options?: IStartContainerOptions): Promise<void>;
   stopContainer(id: string, options?: IStopContainerOptions): Promise<void>;
   deleteContainer(id: string, options?: IDeleteContainerOptions): Promise<void>;
   listImages(options?: IListImagesOptions): Promise<IImageSummary[]>;
