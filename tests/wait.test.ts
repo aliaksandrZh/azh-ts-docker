@@ -6,12 +6,19 @@ import type { DockerCliTransport } from "../src/transport/cli/docker-cli.transpo
 import { DockerHttpDriver } from "../src/transport/http/docker-http.driver.ts";
 import type { DockerHttpTransport } from "../src/transport/http/docker-http.transport.ts";
 
-describe("DockerClient.waitContainer", () => {
-  it("delegates to the selected driver and returns the exit code", async () => {
-    const waitContainer = vi.fn().mockResolvedValue(17);
-    const client = new DockerClient({ waitContainer } as never);
+describe("DockerClient.startAndWaitContainer", () => {
+  it("starts the container before waiting for its exit code", async () => {
+    const calls: string[] = [];
+    const startContainer = vi.fn(async () => { calls.push("start"); });
+    const waitContainer = vi.fn(async () => {
+      calls.push("wait");
+      return 17;
+    });
+    const client = new DockerClient({ startContainer, waitContainer } as never);
 
-    await expect(client.waitContainer("container-id")).resolves.toBe(17);
+    await expect(client.startAndWaitContainer("container-id")).resolves.toBe(17);
+    expect(calls).toStrictEqual(["start", "wait"]);
+    expect(startContainer).toHaveBeenCalledWith("container-id");
     expect(waitContainer).toHaveBeenCalledWith("container-id");
   });
 });
