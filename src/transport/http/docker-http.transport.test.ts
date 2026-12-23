@@ -32,6 +32,17 @@ describe("DockerHttpTransport", () => {
     });
   });
 
+  it("allows a blocking request to exceed the configured read timeout", async () => {
+    server = createServer((_request, response) => {
+      setTimeout(() => response.end("completed"), 50);
+    });
+    const transport = await createTransport(server, 10);
+
+    await expect(
+      transport.request("POST", "/wait", null, {}, { readTimeoutMs: 0 }),
+    ).resolves.toMatchObject({ status: 200, body: Buffer.from("completed") });
+  });
+
   it("streams request bodies and exposes the response stream", async () => {
     server = createServer(async (request, response) => {
       let body = "";
@@ -48,13 +59,13 @@ describe("DockerHttpTransport", () => {
   });
 });
 
-async function createTransport(httpServer: ReturnType<typeof createServer>): Promise<DockerHttpTransport> {
+async function createTransport(httpServer: ReturnType<typeof createServer>, readTimeoutMs = 1_000): Promise<DockerHttpTransport> {
   await new Promise<void>((resolve) => httpServer.listen(0, "127.0.0.1", resolve));
   const address = httpServer.address() as AddressInfo;
   return new DockerHttpTransport({
     host: "127.0.0.1",
     port: address.port,
     connectTimeoutMs: 1_000,
-    readTimeoutMs: 1_000,
+    readTimeoutMs,
   });
 }
