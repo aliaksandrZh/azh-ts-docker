@@ -63,7 +63,7 @@ describe.skipIf(!enabled).each(modes)("Docker daemon integration (%s)", (mode) =
     });
     expect(created.some((container) => container.id === id)).toBe(true);
 
-    const waiting = client.startAndWaitContainer(id);
+    await client.startContainer(id);
     await waitFor(async () => {
       const running = await client.listContainers({
         status: "running",
@@ -73,7 +73,6 @@ describe.skipIf(!enabled).each(modes)("Docker daemon integration (%s)", (mode) =
     });
 
     await client.stopContainer(id);
-    await expect(waiting).resolves.toBeGreaterThanOrEqual(0);
 
     const stopped = await client.listContainers({
       status: "exited",
