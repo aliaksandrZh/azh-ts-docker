@@ -76,7 +76,7 @@ await docker.stopContainer(id);
 await docker.deleteContainer(id, { force: false, removeVolumes: false });
 ```
 
-`list()` returns all containers, including stopped containers. Its optional `status` filter accepts one state or an array of states. Its `name` filter is a JavaScript `RegExp` matched against any container name. The regular-expression filter is applied in the shared client layer so both transports behave consistently.
+`listContainers()` returns all containers, including stopped containers. Its optional `status` filter accepts one state or an array of states. Its `name` filter is a JavaScript `RegExp` matched against any container name. The regular-expression filter is applied in the shared client layer so both transports behave consistently.
 
 ### Images
 
