@@ -73,7 +73,6 @@ const id = await docker.createContainer({
 
 await docker.startContainer(id);
 const exitCode = await docker.waitContainer(id);
-await docker.stopContainer(id, { timeoutSeconds: 10 });
 await docker.deleteContainer(id, { force: false, removeVolumes: false });
 ```
 
