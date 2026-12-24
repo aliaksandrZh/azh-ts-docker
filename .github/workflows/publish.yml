@@ -38,7 +38,7 @@ jobs:
             exit 1
           fi
 
-      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm install
       - run: pnpm typecheck
       - run: pnpm test:unit
       - run: pnpm build

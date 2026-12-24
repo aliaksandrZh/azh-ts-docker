@@ -41,6 +41,6 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
-    "@aliaksandrzh/azh-ts-toolkit": "^0.0.2"
+    "@aliaksandrzh/azh-ts-toolkit": "0.0.2"
   }
 }
