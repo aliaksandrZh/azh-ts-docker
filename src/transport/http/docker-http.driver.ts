@@ -46,7 +46,7 @@ export class DockerHttpDriver implements DockerDriver {
 
     const payload = JSON.stringify({
       Image: plan.image,
-      Env: plan.env,
+      Env: Object.entries(plan.env).map(([name, value]) => `${name}=${value}`),
       Labels: plan.labels,
       HostConfig: hostConfig,
       NetworkingConfig: { EndpointsConfig: { [plan.network]: {} } },

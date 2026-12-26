@@ -6,7 +6,7 @@ import type { IContainerOptions } from "../core/docker.types.ts";
 const plan = (name: string, image = "worker:test"): IContainerOptions => ({
   name,
   image,
-  env: [],
+  env: {},
   binds: [],
   labels: {},
   cpus: null,

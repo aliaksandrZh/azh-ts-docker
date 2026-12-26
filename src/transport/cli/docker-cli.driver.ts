@@ -43,7 +43,7 @@ export class DockerCliDriver implements DockerDriver {
 
   async createContainer(plan: IContainerOptions): Promise<string> {
     const args = ["create", "--init", "--restart", "no", "--name", plan.name];
-    for (const value of plan.env) args.push("--env", value);
+    for (const [name, value] of Object.entries(plan.env)) args.push("--env", `${name}=${value}`);
     for (const value of plan.binds) args.push("--volume", value);
     for (const [key, value] of Object.entries(plan.labels)) args.push("--label", `${key}=${value}`);
     if (plan.cpus !== null) args.push("--cpus", String(plan.cpus));
