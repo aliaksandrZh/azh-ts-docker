@@ -47,7 +47,7 @@ describe.skipIf(!enabled).each(modes)("Docker daemon integration (%s)", (mode) =
     const id = await client.createContainer({
       name,
       image: tag,
-      env: ["AZH_DOCKER_TEST=1"],
+      env: { AZH_DOCKER_TEST: "1" },
       binds: [],
       labels: { "com.azh-ts-docker.integration-test": "true" },
       cpus: null,

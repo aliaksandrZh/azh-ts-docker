@@ -63,7 +63,7 @@ The CLI transport invokes the executable with argument arrays and does not use a
 const id = await docker.createContainer({
   name: "worker-1",
   image: "busybox:1.36",
-  env: ["NODE_ENV=production"],
+  env: { NODE_ENV: "production" },
   binds: [],
   labels: { app: "worker" },
   cpus: 1,

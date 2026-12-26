@@ -13,7 +13,7 @@ export type IContainerState =
 export interface IContainerOptions {
   name: string;
   image: string;
-  env: string[];
+  env: Readonly<Record<string, string>>;
   binds: string[];
   labels: Record<string, string>;
   cpus: number | null;
