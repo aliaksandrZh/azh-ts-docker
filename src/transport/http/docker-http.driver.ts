@@ -151,9 +151,6 @@ export class DockerHttpDriver implements DockerDriver {
     }
 
     const query = new URLSearchParams({ t: options.tag });
-    // version=2 runs BuildKit: the classic builder records build-arg VALUES in image
-    // layer history, so a secret-bearing build arg leaks into docker history.
-    query.set("version", "2");
     if (options.dockerfile) query.set("dockerfile", options.dockerfile);
     if (options.noCache) query.set("nocache", "1");
     if (options.pull) query.set("pull", "1");
